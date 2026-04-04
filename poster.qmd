@@ -4,4 +4,4 @@ title: "Poster"
 
 # Poster
 
-![](poster.jpg){fig-alt="Project poster" width="100%"}
+![](Poster.jpg){fig-alt="Project poster" width="100%"}
