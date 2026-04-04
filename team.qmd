@@ -1,0 +1,13 @@
+---
+title: "The Team"
+---
+
+## The Team
+
+We developed this project for ISSS608 (Visual Analytics and Applications) during Jan Term of the Academic Year 2026 in Singapore Management University under the guidance of Dr. Kam Tin Seong, Associate Professor of Information Systems.
+
+# Members
+
+-   Bao Sihan
+-   Bai Haotian
+-   Shuang Zixin

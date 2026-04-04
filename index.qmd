@@ -1,0 +1,27 @@
+---
+title: "Home"
+---
+
+# Colombian Fintech Customer Insights
+
+## Project Overview
+
+This project develops a web-enabled visual analytics application for the COFINFAD dataset. Our work integrates:
+
+-   Exploratory Data Analysis
+-   Confirmatory Data Analysis
+-   Customer Segmentation
+-   Decision Tree Modelling
+
+## Project Objectives
+
+Our goal is to help users explore customer behaviour, validate key patterns, identify latent customer personas, and interpret predictive rules related to customer value and risk.
+
+## Project Workflow
+
+1.  Data Preparation
+2.  Exploratory Analysis
+3.  Confirmatory Analysis
+4.  Segmentation
+5.  Decision Tree Modelling
+6.  Shiny App Development

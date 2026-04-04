@@ -1,0 +1,12 @@
+name: project_shiny
+title: project_shiny
+username: zixinshuang
+account: zixinshuang
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 17055810
+bundleId: 11803352
+url: https://zixinshuang.shinyapps.io/project_shiny/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE

@@ -1,0 +1,15 @@
+---
+title: "User Guide"
+---
+
+# User Guide
+
+This page provides the user guide for our Shiny application.  
+If the embedded PDF does not display properly, please use the direct link below.
+
+[Open / Download the User Guide PDF](User_Guide.pdf)
+
+<br>
+
+<iframe src="User_Guide.pdf" width="100%" height="950px" style="border: 1px solid #ddd; border-radius: 8px;">
+</iframe>

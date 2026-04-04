@@ -1,0 +1,543 @@
+---
+title: "Build RDS Files for Shiny App"
+format: html
+execute:
+  echo: true
+  warning: false
+  message: false
+editor: visual
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+required_packages <- c(
+  "tidyverse", "janitor", "lubridate", "poLCA",
+  "rpart", "rpart.plot", "visNetwork", "htmltools",
+  "conflicted"
+)
+
+for (pkg in required_packages) {
+  if (!require(pkg, character.only = TRUE, quietly = TRUE)) {
+    install.packages(pkg, repos = "https://cloud.r-project.org")
+    library(pkg, character.only = TRUE)
+  }
+}
+
+conflicted::conflict_prefer("filter", "dplyr")
+conflicted::conflict_prefer("select", "dplyr")
+conflicted::conflict_prefer("rename", "dplyr")
+conflicted::conflict_prefer("lag", "dplyr")
+conflicted::conflict_prefer("summarise", "dplyr")
+conflicted::conflict_prefer("mutate", "dplyr")
+conflicted::conflict_prefer("count", "dplyr")
+conflicted::conflict_prefer("left_join", "dplyr")
+conflicted::conflict_prefer("arrange", "dplyr")
+conflicted::conflict_prefer("slice", "dplyr")
+conflicted::conflict_prefer("slice_head", "dplyr")
+
+options(scipen = 999)
+set.seed(6082)
+
+# =========================
+# Switch between fast mode and final mode
+# =========================
+FAST_MODE <- TRUE
+
+if (FAST_MODE) {
+  lca_class_range <- 2:3
+  lca_nrep <- 1
+  lca_maxiter <- 300
+} else {
+  lca_class_range <- 2:6
+  lca_nrep <- 5
+  lca_maxiter <- 5000
+}
+
+dir.create("data/rds", recursive = TRUE, showWarnings = FALSE)
+```
+
+# 1. Read source data
+
+```{r}
+customer_raw <- readr::read_csv("data/customer_data.csv", show_col_types = FALSE) %>%
+  janitor::clean_names()
+
+transactions_raw <- readr::read_csv("data/transactions_data.csv", show_col_types = FALSE) %>%
+  janitor::clean_names()
+
+if ("date" %in% names(transactions_raw)) {
+  transactions_raw <- transactions_raw %>%
+    mutate(date = as.Date(date))
+}
+
+glimpse(customer_raw)
+glimpse(transactions_raw)
+```
+
+# 2. Shared helper objects
+
+```{r}
+mode_value <- function(x) {
+  x <- x[!is.na(x)]
+  if (length(x) == 0) return(NA_character_)
+  names(sort(table(x), decreasing = TRUE))[1]
+}
+
+calc_entropy <- function(posterior_mat) {
+  n <- nrow(posterior_mat)
+  k <- ncol(posterior_mat)
+  raw_entropy <- -sum(posterior_mat * log(posterior_mat + 1e-12))
+  1 - raw_entropy / (n * log(k))
+}
+```
+
+# 3. Shared transaction summary
+
+```{r}
+tx_summary <- transactions_raw %>%
+  group_by(customer_id) %>%
+  summarise(
+    tx_total_count = n(),
+    tx_avg_amount = mean(amount, na.rm = TRUE),
+    tx_total_amount = sum(amount, na.rm = TRUE),
+    tx_type_diversity = n_distinct(type),
+    dominant_tx_type = mode_value(type),
+    .groups = "drop"
+  )
+
+common_data <- list(
+  customer_raw = customer_raw,
+  transactions_raw = transactions_raw,
+  tx_summary = tx_summary
+)
+
+saveRDS(common_data, "data/rds/common_data.rds")
+```
+
+# 4. Module A: EDA + CDA data
+
+```{r}
+df_a <- customer_raw %>%
+  left_join(tx_summary, by = "customer_id") %>%
+  mutate(
+    city_a = stringr::str_trim(stringr::str_extract(location, "^[^,]+")),
+    log_tx_total_amount_a = log1p(tx_total_amount),
+    log_tx_avg_amount_a = log1p(tx_avg_amount),
+    log_clv_a = log1p(customer_lifetime_value)
+  )
+```
+
+## 4.1 Overview summaries
+
+```{r}
+summary_tbl_a <- df_a %>%
+  summarise(
+    customers = n(),
+    mean_age = mean(age, na.rm = TRUE),
+    mean_active_products = mean(active_products, na.rm = TRUE),
+    mean_app_logins = mean(app_logins_frequency, na.rm = TRUE),
+    mean_churn_probability = mean(churn_probability, na.rm = TRUE),
+    mean_clv = mean(customer_lifetime_value, na.rm = TRUE)
+  )
+
+missing_tbl_a <- df_a %>%
+  summarise(across(everything(), ~ sum(is.na(.)))) %>%
+  pivot_longer(everything(), names_to = "variable", values_to = "missing_count") %>%
+  mutate(missing_pct = missing_count / nrow(df_a)) %>%
+  arrange(desc(missing_count))
+```
+
+## 4.2 EDA chart-ready tables
+
+```{r}
+top_cities_a <- df_a %>%
+  count(city_a, sort = TRUE) %>%
+  slice_head(n = 10)
+
+monthly_tx_a <- transactions_raw %>%
+  mutate(month = lubridate::floor_date(date, unit = "month")) %>%
+  group_by(month) %>%
+  summarise(
+    transaction_count = n(),
+    total_amount = sum(amount, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+segment_summary_a <- df_a %>%
+  group_by(customer_segment) %>%
+  summarise(
+    median_tx_count = median(tx_total_count, na.rm = TRUE),
+    median_type_diversity = median(tx_type_diversity, na.rm = TRUE),
+    median_tx_amount = median(tx_total_amount, na.rm = TRUE),
+    .groups = "drop"
+  )
+```
+
+## 4.3 CDA chart-ready tables
+
+```{r}
+kw_income_a <- kruskal.test(tx_total_amount ~ income_bracket, data = df_a)
+
+engagement_cda_a <- df_a %>%
+  mutate(login_decile = ntile(app_logins_frequency, 10)) %>%
+  group_by(login_decile) %>%
+  summarise(
+    avg_login_frequency = mean(app_logins_frequency, na.rm = TRUE),
+    avg_churn_probability = mean(churn_probability, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+cor_test_a <- cor.test(
+  ~ app_logins_frequency + churn_probability,
+  data = df_a,
+  method = "spearman",
+  use = "complete.obs"
+)
+
+top_city_cda_a <- df_a %>%
+  count(city_a, sort = TRUE) %>%
+  slice_head(n = 8) %>%
+  select(city_a) %>%
+  left_join(
+    df_a %>%
+      group_by(city_a) %>%
+      summarise(
+        median_tx_total_amount = median(tx_total_amount, na.rm = TRUE),
+        avg_churn_probability = mean(churn_probability, na.rm = TRUE),
+        .groups = "drop"
+      ),
+    by = "city_a"
+  )
+
+corr_vars_a <- df_a %>%
+  select(
+    app_logins_frequency,
+    feature_usage_diversity,
+    active_products,
+    tx_total_count,
+    tx_total_amount,
+    weekend_transaction_ratio,
+    churn_probability,
+    customer_lifetime_value
+  )
+
+corr_mat_a <- cor(corr_vars_a, use = "pairwise.complete.obs", method = "spearman")
+```
+
+## 4.4 Save Module A RDS
+
+```{r}
+eda_cda_data <- list(
+  df_a = df_a,
+  summary_tbl_a = summary_tbl_a,
+  missing_tbl_a = missing_tbl_a,
+  top_cities_a = top_cities_a,
+  monthly_tx_a = monthly_tx_a,
+  segment_summary_a = segment_summary_a,
+  kw_income_a = kw_income_a,
+  engagement_cda_a = engagement_cda_a,
+  cor_test_a = cor_test_a,
+  top_city_cda_a = top_city_cda_a,
+  corr_mat_a = corr_mat_a
+)
+
+saveRDS(eda_cda_data, "data/rds/eda_cda_data.rds")
+```
+
+# 5. Module B: Customer segmentation (LCA)
+
+```{r}
+df_b <- customer_raw %>%
+  left_join(tx_summary, by = "customer_id")
+```
+
+## 5.1 Recode for LCA
+
+```{r}
+df_lca_b <- df_b %>%
+  mutate(
+    age_group_b = case_when(
+      age < 30 ~ "Young",
+      age < 45 ~ "Middle-aged",
+      TRUE ~ "Senior"
+    ),
+    household_group_b = case_when(
+      household_size == 1 ~ "Single",
+      household_size <= 3 ~ "Small household",
+      TRUE ~ "Large household"
+    ),
+    active_products_group_b = case_when(
+      active_products <= 1 ~ "Low",
+      active_products <= 3 ~ "Medium",
+      TRUE ~ "High"
+    ),
+    app_login_group_b = case_when(
+      app_logins_frequency <= 5 ~ "Low",
+      app_logins_frequency <= 15 ~ "Medium",
+      TRUE ~ "High"
+    ),
+    tx_amount_group_b = case_when(
+      tx_avg_amount < quantile(tx_avg_amount, 0.33, na.rm = TRUE) ~ "Low",
+      tx_avg_amount < quantile(tx_avg_amount, 0.67, na.rm = TRUE) ~ "Medium",
+      TRUE ~ "High"
+    ),
+    tx_count_group_b = case_when(
+      tx_total_count < quantile(tx_total_count, 0.33, na.rm = TRUE) ~ "Low",
+      tx_total_count < quantile(tx_total_count, 0.67, na.rm = TRUE) ~ "Medium",
+      TRUE ~ "High"
+    ),
+    clv_value_group_b = case_when(
+      customer_lifetime_value < quantile(customer_lifetime_value, 0.33, na.rm = TRUE) ~ "Low",
+      customer_lifetime_value < quantile(customer_lifetime_value, 0.67, na.rm = TRUE) ~ "Medium",
+      TRUE ~ "High"
+    ),
+    churn_group_b = case_when(
+      churn_probability < 0.33 ~ "Low risk",
+      churn_probability < 0.67 ~ "Medium risk",
+      TRUE ~ "High risk"
+    )
+  ) %>%
+  mutate(
+    savings_account = ifelse(savings_account, 2, 1),
+    credit_card = ifelse(credit_card, 2, 1),
+    personal_loan = ifelse(personal_loan, 2, 1),
+    investment_account = ifelse(investment_account, 2, 1),
+    insurance_product = ifelse(insurance_product, 2, 1),
+    bill_payment_user = ifelse(bill_payment_user, 2, 1),
+    auto_savings_enabled = ifelse(auto_savings_enabled, 2, 1)
+  ) %>%
+  select(
+    customer_id,
+    gender,
+    income_bracket,
+    education_level,
+    marital_status,
+    acquisition_channel,
+    customer_segment,
+    clv_segment,
+    preferred_transaction_type,
+    dominant_tx_type,
+    age_group_b,
+    household_group_b,
+    active_products_group_b,
+    app_login_group_b,
+    tx_amount_group_b,
+    tx_count_group_b,
+    clv_value_group_b,
+    churn_group_b,
+    savings_account,
+    credit_card,
+    personal_loan,
+    investment_account,
+    insurance_product,
+    bill_payment_user,
+    auto_savings_enabled
+  ) %>%
+  drop_na()
+
+df_lca_b[-1] <- lapply(df_lca_b[-1], factor)
+```
+
+## 5.2 LCA formula
+
+```{r}
+f_b <- cbind(
+  gender,
+  income_bracket,
+  education_level,
+  marital_status,
+  acquisition_channel,
+  customer_segment,
+  clv_segment,
+  preferred_transaction_type,
+  dominant_tx_type,
+  age_group_b,
+  household_group_b,
+  active_products_group_b,
+  app_login_group_b,
+  tx_amount_group_b,
+  tx_count_group_b,
+  clv_value_group_b,
+  churn_group_b,
+  savings_account,
+  credit_card,
+  personal_loan,
+  investment_account,
+  insurance_product,
+  bill_payment_user,
+  auto_savings_enabled
+) ~ 1
+```
+
+## 5.3 Model selection
+
+```{r}
+model_stats_b <- purrr::map_dfr(lca_class_range, function(k) {
+  m <- poLCA::poLCA(
+    f_b,
+    data = df_lca_b,
+    nclass = k,
+    nrep = lca_nrep,
+    maxiter = lca_maxiter,
+    verbose = FALSE
+  )
+
+  tibble(
+    nclass = k,
+    AIC = m$aic,
+    BIC = m$bic,
+    entropy = calc_entropy(m$posterior)
+  )
+})
+
+best_k_b <- model_stats_b %>%
+  filter(BIC == min(BIC)) %>%
+  pull(nclass)
+```
+
+## 5.4 Final LCA model
+
+```{r}
+LCA_model_b <- poLCA::poLCA(
+  f_b,
+  data = df_lca_b,
+  nclass = best_k_b,
+  nrep = lca_nrep,
+  maxiter = lca_maxiter,
+  verbose = FALSE
+)
+
+df_result_b <- df_lca_b %>%
+  mutate(cluster_b = factor(LCA_model_b$predclass))
+
+cluster_summary_b <- df_result_b %>%
+  group_by(cluster_b) %>%
+  summarise(
+    n = n(),
+    most_common_segment = names(sort(table(customer_segment), decreasing = TRUE))[1],
+    most_common_clv = names(sort(table(clv_segment), decreasing = TRUE))[1],
+    most_common_tx_type = names(sort(table(preferred_transaction_type), decreasing = TRUE))[1],
+    most_common_income = names(sort(table(income_bracket), decreasing = TRUE))[1],
+    .groups = "drop"
+  )
+```
+
+## 5.5 Save Module B RDS
+
+```{r}
+cluster_data <- list(
+  fast_mode = FAST_MODE,
+  lca_class_range = lca_class_range,
+  lca_nrep = lca_nrep,
+  lca_maxiter = lca_maxiter,
+  df_lca_b = df_lca_b,
+  model_stats_b = model_stats_b,
+  best_k_b = best_k_b,
+  LCA_model_b = LCA_model_b,
+  df_result_b = df_result_b,
+  cluster_summary_b = cluster_summary_b,
+  lca_probs_b = LCA_model_b$probs
+)
+
+saveRDS(cluster_data, "data/rds/cluster_data.rds")
+```
+
+# 6. Module C: Decision tree
+
+```{r}
+df_c <- customer_raw %>%
+  left_join(tx_summary, by = "customer_id")
+
+df_tree_c <- df_c %>%
+  mutate(
+    clv_segment = as.factor(clv_segment),
+    customer_segment = as.factor(customer_segment),
+    income_bracket = as.factor(income_bracket),
+    gender = as.factor(gender),
+    dominant_tx_type = as.factor(dominant_tx_type),
+    churn_risk_c = as.factor(ifelse(
+      churn_probability > mean(churn_probability, na.rm = TRUE),
+      "High Risk", "Low Risk"
+    ))
+  ) %>%
+  select(
+    clv_segment,
+    age,
+    income_bracket,
+    app_logins_frequency,
+    tx_total_count,
+    tx_avg_amount,
+    dominant_tx_type,
+    customer_segment,
+    gender,
+    churn_risk_c
+  ) %>%
+  drop_na()
+
+tree_model_c <- rpart(
+  formula = clv_segment ~ age + income_bracket + app_logins_frequency +
+    tx_total_count + tx_avg_amount + dominant_tx_type,
+  data = df_tree_c,
+  method = "class",
+  control = rpart.control(minsplit = 20, cp = 0.01)
+)
+
+imp_df_c <- tibble(
+  Variable = names(tree_model_c$variable.importance),
+  Importance = unname(tree_model_c$variable.importance)
+)
+```
+
+## 6.1 Save Module C RDS
+
+```{r}
+tree_data <- list(
+  df_tree_c = df_tree_c,
+  tree_model_c = tree_model_c,
+  imp_df_c = imp_df_c
+)
+
+saveRDS(tree_data, "data/rds/tree_data.rds")
+```
+
+# 7. App lookup data
+
+```{r}
+app_lookup <- list(
+  cities = sort(unique(na.omit(stringr::str_trim(stringr::str_extract(customer_raw$location, "^[^,]+"))))),
+  income_brackets = sort(unique(na.omit(customer_raw$income_bracket))),
+  customer_segments = sort(unique(na.omit(customer_raw$customer_segment))),
+  clv_segments = sort(unique(na.omit(customer_raw$clv_segment))),
+  transaction_types = sort(unique(na.omit(transactions_raw$type))),
+  dominant_transaction_types = sort(unique(na.omit(tx_summary$dominant_tx_type)))
+)
+
+saveRDS(app_lookup, "data/rds/app_lookup.rds")
+```
+
+# 8. Build summary
+
+```{r}
+build_summary <- tibble(
+  file = c(
+    "data/rds/common_data.rds",
+    "data/rds/eda_cda_data.rds",
+    "data/rds/cluster_data.rds",
+    "data/rds/tree_data.rds",
+    "data/rds/app_lookup.rds"
+  ),
+  exists = file.exists(c(
+    "data/rds/common_data.rds",
+    "data/rds/eda_cda_data.rds",
+    "data/rds/cluster_data.rds",
+    "data/rds/tree_data.rds",
+    "data/rds/app_lookup.rds"
+  ))
+)
+
+build_summary
+```
+
+

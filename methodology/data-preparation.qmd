@@ -1,0 +1,51 @@
+---
+title: "data-preparation"
+format: html
+---
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(rpart)
+library(rpart.plot)
+```
+
+```{r}
+customer_data <- read_csv("data/customer_data.csv")
+transactions_data <- read_csv("data/transactions_data.csv")
+```
+
+```{r}
+# clean column names
+customer_data <- customer_data %>% janitor::clean_names()
+transactions_data <- transactions_data %>% janitor::clean_names()
+
+# inspect names
+names(customer_data)
+names(transactions_data)
+
+# convert date if a date column exists
+if ("date" %in% names(transactions_data)) {
+  transactions_data <- transactions_data %>%
+    dplyr::mutate(date = as.Date(date))
+}
+
+# aggregate transaction-level data into customer-level behavioural indicators
+tx_summary <- transactions_data %>%
+  dplyr::group_by(customer_id) %>%
+  dplyr::summarise(
+    tx_total_count = dplyr::n(),
+    tx_avg_amount = mean(amount, na.rm = TRUE),
+    tx_total_amount = sum(amount, na.rm = TRUE),
+    tx_type_diversity = dplyr::n_distinct(type),
+    dominant_tx_type = names(sort(table(type), decreasing = TRUE))[1],
+    .groups = "drop"
+  )
+
+# merge customer and transaction summaries
+df <- customer_data %>%
+  dplyr::left_join(tx_summary, by = "customer_id")
+
+glimpse(df)
+summary(df)
+```

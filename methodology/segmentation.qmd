@@ -1,0 +1,689 @@
+---
+title: "Segmentation"
+author: "Bai Haotian"
+---
+
+library(shiny)
+library(bslib)
+
+## UI Design
+
+The following section presents the overall user interface design for the proposed Shiny application. The application adopts a sidebar-and-main-panel layout to provide a clear and consistent user experience. The left sidebar is used for navigation across analytical modules, while the main panel is designed to display visual outputs, statistical results, and explanatory content.
+
+### Storyboard
+
+```{r, echo=FALSE, out.width='100%'}
+library(htmltools)
+
+browsable(
+  div(
+    style = "display:flex; min-height:700px; font-family:Arial, sans-serif; background:#f5f5f5; border:1px solid #ddd;",
+
+    div(
+      style = "width:260px; background:linear-gradient(180deg, #050312 0%, #0b0a24 100%); color:white; padding:20px 18px;",
+
+      div(
+        style = "width:160px; height:160px; background:#02030b; margin:10px auto 20px auto; display:flex; align-items:center; justify-content:center;",
+        div(
+          style = "color:white; text-align:center; line-height:0.9; font-weight:700; font-size:34px; text-transform:lowercase;",
+          div("Colombian")
+        )
+      ),
+
+      div(
+        style = "margin-bottom:20px;",
+        tags$input(
+          type = "text",
+          placeholder = "Search",
+          style = "width:100%; padding:8px; border-radius:4px; border:none;"
+        )
+      ),
+
+      div(
+        style = "display:flex; flex-direction:column; gap:10px; font-size:16px;",
+        div(style="color:#57d7c9;", "Home"),
+        div("Project Minutes"),
+        div("Data Preparation"),
+        div("Exploratory Data Analysis"),
+        div("Confirmatory Data Analysis"),
+        div("Cluster Analysis"),
+        div("Decision Tree Analysis"),
+        div("UI Design")
+      )
+    ),
+
+    div(
+      style = "flex:1; padding:35px 45px; background:#f5f5f5;",
+
+      h1(
+        style = "font-size:52px; font-weight:400; color:#4b4b4b; margin-bottom:16px;",
+        "Take-home Exercise 2"
+      ),
+
+      div(
+        style = "text-transform:uppercase; color:#9ca3af; font-size:14px; letter-spacing:0.04em; margin-bottom:4px;",
+        "AUTHOR"
+      ),
+
+      div(
+        style = "font-size:18px; color:#4b5563; margin-bottom:28px;",
+        "Bai Haotian"
+      ),
+
+      h2(
+        style = "font-size:22px; color:#4b5563; margin-top:20px;",
+        "UI Design Overview"
+      ),
+
+      p(
+        style = "font-size:18px; line-height:1.7; color:#4b5563;",
+        "This prototype adopts a sidebar navigation layout. The left panel contains the key navigation menu and search area, while the main panel is used to display content, visual analytics results, and module-specific outputs."
+      ),
+
+      div(
+        style = "display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:30px;",
+
+        div(
+          style = "background:white; border-radius:8px; padding:20px; box-shadow:0 2px 8px rgba(0,0,0,0.08);",
+          h3("Input Components"),
+          tags$ul(
+            tags$li("Search box"),
+            tags$li("Navigation menu"),
+            tags$li("Dropdown selection"),
+            tags$li("Slider input"),
+            tags$li("Checkbox filters")
+          )
+        ),
+
+        div(
+          style = "background:white; border-radius:8px; padding:20px; box-shadow:0 2px 8px rgba(0,0,0,0.08);",
+          h3("Output Components"),
+          tags$ul(
+            tags$li("Interactive charts"),
+            tags$li("Summary tables"),
+            tags$li("Analytical text outputs"),
+            tags$li("Model results")
+          )
+        )
+      )
+    )
+  )
+)
+```
+
+### Description of UI Components
+
+The proposed user interface consists of the following major components:
+
+1. **Sidebar navigation panel**  
+   The sidebar is used to organize the application into different functional modules. Users can switch between pages such as Home, Project Minutes, Data Preparation, Exploratory Data Analysis, Confirmatory Data Analysis, Cluster Analysis, Decision Tree Analysis, and UI Design.
+
+2. **Search box**  
+   The search box is included to improve accessibility and help users quickly locate relevant content or modules within the application.
+
+3. **Main content panel**  
+   The main panel is the primary display area for text, plots, analytical outputs, and model results. The displayed content changes according to the selected module.
+
+4. **Input components**  
+   Different Shiny input widgets will be used depending on the analytical module, including dropdown menus, sliders, and checkbox filters.
+
+5. **Output components**  
+   The output section will present the results of the analysis in the form of charts, tables, explanatory text, and model summaries.
+   
+## UI Design for Cluster Analysis Module
+
+This section presents the proposed user interface design for the Cluster Analysis module. The purpose of this module is to allow users to explore tourist segmentation patterns interactively by selecting clustering variables and adjusting the number of clusters.
+
+### Storyboard for Cluster Analysis Module
+
+```{r, echo=FALSE, out.width='100%'}
+library(htmltools)
+
+browsable(
+  div(
+    style = "display:flex; min-height:720px; font-family:Arial, sans-serif; background:#f5f5f5; border:1px solid #ddd;",
+
+    div(
+      style = "width:260px; background:linear-gradient(180deg, #050312 0%, #0b0a24 100%); color:white; padding:20px 18px;",
+
+      div(
+        style = "width:160px; height:160px; background:#02030b; margin:10px auto 20px auto; display:flex; align-items:center; justify-content:center;",
+        div(
+          style = "color:white; text-align:center; line-height:0.9; font-weight:700; font-size:34px; text-transform:lowercase;",
+          div("Colombian")
+        )
+      ),
+
+      div(
+        style = "margin-bottom:18px;",
+        tags$input(
+          type = "text",
+          placeholder = "Search",
+          style = "width:100%; padding:8px; border-radius:4px; border:none;"
+        )
+      ),
+
+      div(
+        style = "display:flex; flex-direction:column; gap:10px; font-size:16px; margin-bottom:28px;",
+        div("Home"),
+        div("Project Minutes"),
+        div("Data Preparation"),
+        div("Exploratory Data Analysis"),
+        div("Confirmatory Data Analysis"),
+        div(style="color:#57d7c9; font-weight:600;", "Cluster Analysis"),
+        div("Decision Tree Analysis"),
+        div("UI Design")
+      ),
+
+      hr(style="border:0; border-top:1px solid rgba(255,255,255,0.18);"),
+
+      div(
+        style = "margin-top:18px;",
+        div(style="font-size:15px; font-weight:600; margin-bottom:10px;", "Cluster Controls"),
+        div(style="font-size:14px; margin-bottom:6px;", "Select variables"),
+        div(
+          style = "background:white; color:#333; padding:8px; border-radius:4px; margin-bottom:14px;",
+          "Age, Spending, Length of Stay"
+        ),
+        div(style="font-size:14px; margin-bottom:6px;", "Number of clusters"),
+        div(
+          style = "background:white; color:#333; padding:8px; border-radius:4px; margin-bottom:14px;",
+          "3"
+        ),
+        div(style="font-size:14px; margin-bottom:6px;", "Standardize variables"),
+        div(
+          style = "display:flex; align-items:center; gap:8px; font-size:14px;",
+          tags$input(type="checkbox", checked="checked"),
+          span("Yes")
+        )
+      )
+    ),
+
+    div(
+      style = "flex:1; padding:35px 45px; background:#f5f5f5;",
+
+      h1(
+        style = "font-size:52px; font-weight:400; color:#4b4b4b; margin-bottom:16px;",
+        "Cluster Analysis"
+      ),
+
+      div(
+        style = "text-transform:uppercase; color:#9ca3af; font-size:14px; letter-spacing:0.04em; margin-bottom:4px;",
+        "AUTHOR"
+      ),
+
+      div(
+        style = "font-size:18px; color:#4b5563; margin-bottom:28px;",
+        "Bai Haotian"
+      ),
+
+      h2(
+        style = "font-size:24px; color:#4b5563; margin-top:20px;",
+        "Cluster Analysis Overview"
+      ),
+
+      p(
+        style = "font-size:18px; line-height:1.7; color:#4b5563;",
+        "This module enables users to perform tourist segmentation by choosing clustering variables and adjusting the number of clusters. The results are displayed through a cluster plot and a summary table."
+      ),
+
+      div(
+        style = "display:grid; grid-template-columns:2fr 1fr; gap:20px; margin-top:28px;",
+
+        div(
+          style = "background:white; border-radius:8px; padding:24px; box-shadow:0 2px 8px rgba(0,0,0,0.08); min-height:320px;",
+          h3(style="margin-top:0;", "Cluster Plot"),
+          div(
+            style = "height:230px; border:2px dashed #cbd5e1; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#64748b; font-size:20px;",
+            "Scatter Plot of Cluster Results"
+          )
+        ),
+
+        div(
+          style = "background:white; border-radius:8px; padding:24px; box-shadow:0 2px 8px rgba(0,0,0,0.08); min-height:320px;",
+          h3(style="margin-top:0;", "Cluster Summary"),
+          tags$ul(
+            tags$li("Cluster 1: Budget tourists"),
+            tags$li("Cluster 2: Medium-spending tourists"),
+            tags$li("Cluster 3: High-spending tourists")
+          )
+        )
+      )
+    )
+  )
+)
+```
+
+### Description of UI Components for Cluster Analysis
+
+The proposed Cluster Analysis module consists of the following key user interface components:
+
+1. **Variable selection input**  
+   A dropdown-style selection control is used to allow users to choose the variables included in the clustering procedure, such as age, total spending, and length of stay.
+
+2. **Number of clusters selector**  
+   A numeric or slider-based control is used to specify the number of clusters for the k-means clustering model.
+
+3. **Standardization option**  
+   A checkbox input is used to indicate whether the selected variables should be standardized before clustering.
+
+4. **Cluster plot output**  
+   The main panel contains a visual plot to display clustering results and show how tourists are grouped into distinct segments.
+
+5. **Cluster summary panel**  
+   A summary area is included to describe the characteristics of each cluster and improve interpretability.
+
+### Rationale for the Cluster Analysis UI Design
+
+The Cluster Analysis module is designed to balance simplicity and interpretability. The sidebar contains only the essential controls required for clustering, while the main panel focuses on presenting the results clearly through a visual plot and a summary panel. This design helps users understand how different parameter selections affect the clustering outcome and supports interactive exploration of tourist segments.
+
+## Cluster Analysis
+
+### Load Packages and Data
+
+```{r}
+if (!requireNamespace("pacman", quietly = TRUE)) install.packages("pacman")
+
+pacman::p_load(
+  tidyverse,
+  dplyr,
+  tidyr,
+  poLCA,
+  janitor,
+  lubridate,
+  scales
+)
+
+customer_data <- readr::read_csv("data/customer_data.csv", show_col_types = FALSE)
+transactions_data <- readr::read_csv("data/transactions_data.csv", show_col_types = FALSE)
+```
+
+The clustering analysis uses both the customer-level dataset and the transaction-level dataset. The two datasets are integrated by `customer_id` to construct a richer customer profile for latent class analysis.
+
+---
+
+### Data Preparation
+
+```{r}
+# clean column names
+customer_data <- customer_data %>% janitor::clean_names()
+transactions_data <- transactions_data %>% janitor::clean_names()
+
+# inspect names
+names(customer_data)
+names(transactions_data)
+
+# convert date if a date column exists
+if ("date" %in% names(transactions_data)) {
+  transactions_data <- transactions_data %>%
+    dplyr::mutate(date = as.Date(date))
+}
+
+# aggregate transaction-level data into customer-level behavioural indicators
+tx_summary <- transactions_data %>%
+  dplyr::group_by(customer_id) %>%
+  dplyr::summarise(
+    tx_total_count = dplyr::n(),
+    tx_avg_amount = mean(amount, na.rm = TRUE),
+    tx_total_amount = sum(amount, na.rm = TRUE),
+    tx_type_diversity = dplyr::n_distinct(type),
+    dominant_tx_type = names(sort(table(type), decreasing = TRUE))[1],
+    .groups = "drop"
+  )
+
+# merge customer and transaction summaries
+df <- customer_data %>%
+  dplyr::left_join(tx_summary, by = "customer_id")
+
+glimpse(df)
+summary(df)
+```
+
+The transaction dataset was first aggregated into customer-level behavioural indicators, including transaction count, average transaction amount, total transaction amount, transaction type diversity, and dominant transaction type. These indicators were then merged into the customer-level dataset.
+
+---
+
+### Variable Recoding for Latent Class Analysis
+
+```{r}
+df_lca <- df %>%
+  dplyr::mutate(
+    age_group = dplyr::case_when(
+      age < 30 ~ "Young",
+      age < 45 ~ "Middle-aged",
+      TRUE ~ "Senior"
+    ),
+    
+    household_group = dplyr::case_when(
+      household_size == 1 ~ "Single",
+      household_size <= 3 ~ "Small household",
+      TRUE ~ "Large household"
+    ),
+    
+    active_products_group = dplyr::case_when(
+      active_products <= 1 ~ "Low",
+      active_products <= 3 ~ "Medium",
+      TRUE ~ "High"
+    ),
+    
+    app_login_group = dplyr::case_when(
+      app_logins_frequency <= 5 ~ "Low",
+      app_logins_frequency <= 15 ~ "Medium",
+      TRUE ~ "High"
+    ),
+    
+    tx_amount_group = dplyr::case_when(
+      tx_avg_amount < quantile(tx_avg_amount, 0.33, na.rm = TRUE) ~ "Low",
+      tx_avg_amount < quantile(tx_avg_amount, 0.67, na.rm = TRUE) ~ "Medium",
+      TRUE ~ "High"
+    ),
+    
+    tx_count_group = dplyr::case_when(
+      tx_total_count < quantile(tx_total_count, 0.33, na.rm = TRUE) ~ "Low",
+      tx_total_count < quantile(tx_total_count, 0.67, na.rm = TRUE) ~ "Medium",
+      TRUE ~ "High"
+    ),
+    
+    clv_value_group = dplyr::case_when(
+      customer_lifetime_value < quantile(customer_lifetime_value, 0.33, na.rm = TRUE) ~ "Low",
+      customer_lifetime_value < quantile(customer_lifetime_value, 0.67, na.rm = TRUE) ~ "Medium",
+      TRUE ~ "High"
+    ),
+    
+    churn_group = dplyr::case_when(
+      churn_probability < 0.33 ~ "Low risk",
+      churn_probability < 0.67 ~ "Medium risk",
+      TRUE ~ "High risk"
+    )
+  ) %>%
+  dplyr::mutate(
+    savings_account = ifelse(savings_account, 2, 1),
+    credit_card = ifelse(credit_card, 2, 1),
+    personal_loan = ifelse(personal_loan, 2, 1),
+    investment_account = ifelse(investment_account, 2, 1),
+    insurance_product = ifelse(insurance_product, 2, 1),
+    bill_payment_user = ifelse(bill_payment_user, 2, 1),
+    auto_savings_enabled = ifelse(auto_savings_enabled, 2, 1)
+  ) %>%
+  dplyr::select(
+    customer_id,
+    gender,
+    income_bracket,
+    education_level,
+    marital_status,
+    acquisition_channel,
+    customer_segment,
+    clv_segment,
+    preferred_transaction_type,
+    dominant_tx_type,
+    age_group,
+    household_group,
+    active_products_group,
+    app_login_group,
+    tx_amount_group,
+    tx_count_group,
+    clv_value_group,
+    churn_group,
+    savings_account,
+    credit_card,
+    personal_loan,
+    investment_account,
+    insurance_product,
+    bill_payment_user,
+    auto_savings_enabled
+  ) %>%
+  tidyr::drop_na()
+
+# convert all clustering variables except customer_id into factors
+df_lca[-1] <- lapply(df_lca[-1], factor)
+
+# check missing values
+sapply(df_lca, function(x) sum(is.na(x)))
+
+# inspect structure
+str(df_lca)
+```
+
+Following the processing style of the Tanzania prototype, several variables were transformed into categorical variables before clustering. Continuous variables such as age, average transaction amount, total transaction count, customer lifetime value, and churn probability were grouped into low, medium, and high categories. Boolean product-ownership indicators were recoded from TRUE/FALSE into 2/1 categories in order to make them compatible with the `poLCA` package.
+
+---
+
+### Latent Class Analysis
+
+```{r}
+set.seed(1234)
+
+f <- cbind(
+  gender,
+  income_bracket,
+  education_level,
+  marital_status,
+  acquisition_channel,
+  customer_segment,
+  clv_segment,
+  preferred_transaction_type,
+  dominant_tx_type,
+  age_group,
+  household_group,
+  active_products_group,
+  app_login_group,
+  tx_amount_group,
+  tx_count_group,
+  clv_value_group,
+  churn_group,
+  savings_account,
+  credit_card,
+  personal_loan,
+  investment_account,
+  insurance_product,
+  bill_payment_user,
+  auto_savings_enabled
+) ~ 1
+
+calc_entropy <- function(posterior_mat) {
+  n <- nrow(posterior_mat)
+  k <- ncol(posterior_mat)
+  raw_entropy <- -sum(posterior_mat * log(posterior_mat + 1e-12))
+  1 - raw_entropy / (n * log(k))
+}
+
+model_stats <- purrr::map_dfr(2:6, function(k) {
+  m <- poLCA::poLCA(
+    f,
+    data = df_lca,
+    nclass = k,
+    nrep = 5,
+    maxiter = 5000,
+    verbose = FALSE
+  )
+  
+  tibble::tibble(
+    nclass = k,
+    AIC = m$aic,
+    BIC = m$bic,
+    entropy = calc_entropy(m$posterior)
+  )
+})
+
+model_stats
+```
+
+Latent Class Analysis (LCA) was used to identify hidden customer segments based on demographic, behavioural, and product-ownership variables. Models with two to six classes were estimated, and their fit was compared using AIC, BIC, and entropy.
+
+---
+
+### Plot BIC
+
+```{r}
+ggplot2::ggplot(model_stats, ggplot2::aes(x = nclass, y = BIC)) +
+  ggplot2::geom_line(linewidth = 0.8, colour = "#2C7FB8") +
+  ggplot2::geom_point(size = 3, colour = "#2C7FB8") +
+  ggplot2::scale_x_continuous(breaks = 2:6) +
+  ggplot2::labs(
+    title = "BIC by Number of Classes",
+    x = "Number of Classes",
+    y = "BIC"
+  ) +
+  ggplot2::theme_minimal(base_size = 13)
+```
+
+BIC was used as the primary criterion for selecting the optimal number of latent classes. A lower BIC indicates a better trade-off between model fit and model complexity.
+
+---
+
+### Plot AIC
+
+```{r}
+ggplot2::ggplot(model_stats, ggplot2::aes(x = nclass, y = AIC)) +
+  ggplot2::geom_line(linewidth = 0.8, colour = "#D95F0E") +
+  ggplot2::geom_point(size = 3, colour = "#D95F0E") +
+  ggplot2::scale_x_continuous(breaks = 2:6) +
+  ggplot2::labs(
+    title = "AIC by Number of Classes",
+    x = "Number of Classes",
+    y = "AIC"
+  ) +
+  ggplot2::theme_minimal(base_size = 13)
+```
+
+AIC was also examined as a secondary fit criterion. In general, lower AIC values indicate improved model fit, although AIC tends to prefer slightly more complex models than BIC.
+
+---
+
+### Plot Entropy
+
+```{r}
+ggplot2::ggplot(model_stats, ggplot2::aes(x = nclass, y = entropy)) +
+  ggplot2::geom_line(linewidth = 0.8, colour = "#238B45") +
+  ggplot2::geom_point(size = 3, colour = "#238B45") +
+  ggplot2::scale_x_continuous(breaks = 2:6) +
+  ggplot2::scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
+  ggplot2::labs(
+    title = "Entropy by Number of Classes",
+    x = "Number of Classes",
+    y = "Entropy"
+  ) +
+  ggplot2::theme_minimal(base_size = 13)
+```
+
+Entropy measures how clearly the observations are assigned to latent classes. Higher entropy indicates better class separation and greater certainty in class membership.
+
+---
+
+### Final Model Selection
+
+```{r}
+best_k <- model_stats %>%
+  dplyr::filter(BIC == min(BIC)) %>%
+  dplyr::pull(nclass)
+
+best_k
+
+set.seed(1234)
+LCA_model <- poLCA::poLCA(
+  f,
+  data = df_lca,
+  nclass = best_k,
+  nrep = 5,
+  maxiter = 5000,
+  verbose = TRUE
+)
+
+LCA_model$P
+```
+
+The final model was selected based on the lowest BIC value. The estimated class proportions indicate the relative size of each customer segment in the sample.
+
+---
+
+### Visualising Results
+
+```{r}
+df_result <- df_lca %>%
+  dplyr::mutate(cluster = factor(LCA_model$predclass))
+
+cluster_size <- df_result %>%
+  dplyr::count(cluster) %>%
+  dplyr::mutate(prop = n / sum(n))
+
+ggplot2::ggplot(cluster_size, ggplot2::aes(x = cluster, y = n, fill = cluster)) +
+  ggplot2::geom_col(show.legend = FALSE) +
+  ggplot2::geom_text(
+    ggplot2::aes(label = paste0(n, " (", scales::percent(prop, accuracy = 0.1), ")")),
+    vjust = -0.4,
+    size = 4
+  ) +
+  ggplot2::labs(
+    title = "Cluster Size",
+    x = "Cluster",
+    y = "Number of Customers"
+  ) +
+  ggplot2::theme_minimal(base_size = 13)
+```
+
+The cluster size chart shows the distribution of customers across the identified latent classes.
+
+```{r}
+binary_vars <- c(
+  "savings_account",
+  "credit_card",
+  "personal_loan",
+  "investment_account",
+  "insurance_product",
+  "bill_payment_user",
+  "auto_savings_enabled"
+)
+
+feature_profile <- df_result %>%
+  dplyr::mutate(dplyr::across(all_of(binary_vars), ~ ifelse(as.integer(as.character(.)) == 2, 1, 0))) %>%
+  dplyr::group_by(cluster) %>%
+  dplyr::summarise(dplyr::across(all_of(binary_vars), mean), .groups = "drop") %>%
+  tidyr::pivot_longer(-cluster, names_to = "feature", values_to = "probability")
+
+ggplot2::ggplot(feature_profile, ggplot2::aes(x = feature, y = cluster, fill = probability)) +
+  ggplot2::geom_tile(color = "white") +
+  ggplot2::scale_fill_gradient(low = "#F1EEF6", high = "#045A8D", labels = scales::percent_format(accuracy = 1)) +
+  ggplot2::labs(
+    title = "Product Ownership Profile by Cluster",
+    x = "Feature",
+    y = "Cluster",
+    fill = "Rate"
+  ) +
+  ggplot2::theme_minimal(base_size = 13) +
+  ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 45, hjust = 1))
+```
+
+The heatmap summarises the product ownership patterns of each latent class. It helps reveal whether a cluster is characterised by low product engagement, broad financial product adoption, or selective product use.
+
+```{r}
+cluster_summary <- df_result %>%
+  dplyr::group_by(cluster) %>%
+  dplyr::summarise(
+    n = dplyr::n(),
+    most_common_segment = names(sort(table(customer_segment), decreasing = TRUE))[1],
+    most_common_clv = names(sort(table(clv_segment), decreasing = TRUE))[1],
+    most_common_tx_type = names(sort(table(preferred_transaction_type), decreasing = TRUE))[1],
+    most_common_income = names(sort(table(income_bracket), decreasing = TRUE))[1],
+    .groups = "drop"
+  )
+
+cluster_summary
+```
+
+The summary table provides a high-level interpretation of each cluster by highlighting the dominant customer segment, CLV segment, preferred transaction type, and income bracket.
+
+```{r}
+LCA_model$probs
+```
+
+The item-response probabilities can be used to further interpret the defining characteristics of each latent class.
+
+---
+
+### Interpretation
+
+The clustering results suggest that customers can be segmented into distinct latent classes based on their demographic characteristics, financial product ownership, transaction behaviour, and customer value indicators.
+
+For example, one cluster may represent highly engaged customers with multiple financial products, frequent app usage, and high customer lifetime value. Another cluster may represent low-engagement customers with fewer products, lower transaction activity, and higher churn risk. A third cluster may reflect medium-value transactional customers with moderate product adoption and stable behavioural patterns.
+
+These latent classes are useful for identifying differentiated customer strategies, such as retention campaigns for high-risk customers, cross-selling opportunities for medium-engagement customers, and loyalty programmes for high-value customer groups.

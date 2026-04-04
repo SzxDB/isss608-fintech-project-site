@@ -1,0 +1,254 @@
+---
+title: "Meeting Minutes"
+---
+
+## ISSS608 Project Team Meeting Minutes
+
+This page records the project meetings held from proposal completion to final project completion. It summarises the key discussions, differences in opinion, decisions reached, division of labour, and agreed action items throughout the project.
+
+## Project Meeting 1
+
+**Date:** 15/03/2026\
+**Time:** 8:00 PM - 9:00 PM\
+**In Attendance:** Bai Haotian, Bao Sihan, Shuang Zixin
+
+### Agenda Items
+
+1.  Final review of project proposal\
+2.  Confirmation of project direction and division of labour\
+3.  Planning for the next phase of work
+
+### Agenda Item 1: Final review of project proposal
+
+The team met after completing the proposal to review the submitted version and confirm that the project scope was manageable within the given timeline. We revisited the project objectives, the expected deliverables, and the intended structure of the website.
+
+The team agreed that the proposal provided a clear starting point, but that some parts of the methodology would become more concrete only after the data had been cleaned and explored.
+
+### Agenda Item 2: Confirmation of project direction and division of labour
+
+The team discussed how to divide the work according to each member’s strengths and availability.
+
+-   **Bai Haotian** took responsibility for Proposal follow-up, Findings, and Meeting Minutes.
+-   **Bao Sihan** took responsibility for Data Preparation, Statistical Analysis, and Data Exploration and Visualization.
+-   **Shuang Zixin** took responsibility for the Shiny App and User Guide.
+
+The group agreed that although responsibilities were clearly divided, major project decisions would still be discussed collectively.
+
+### Agenda Item 3: Planning for the next phase of work
+
+The team discussed whether to work on all components simultaneously or prioritise the analytical pipeline first.
+
+There was some disagreement on whether the Shiny App design should start immediately. One view was that early prototyping would help visualise the final product, while another view was that it would be more efficient to understand the data first and only then design the app around the strongest analytical outputs.
+
+After discussion, the team agreed to prioritise data preparation and initial analysis first, while allowing preliminary app ideas to be sketched in parallel.
+
+### Action Items
+
+-   Bao Sihan to begin data cleaning and review the structure of the dataset.
+-   Shuang Zixin to sketch the preliminary structure of the Shiny App.
+-   Bai Haotian to prepare the initial outlines for the Findings and Meeting Minutes pages.
+-   The team to reconvene after the first round of data work.
+
+------------------------------------------------------------------------
+
+## Project Meeting 2
+
+**Date:** 18/03/2026\
+**Time:** 9:00 PM - 9:45 PM\
+**In Attendance:** Bai Haotian, Bao Sihan, Shuang Zixin
+
+### Agenda Items
+
+1.  Check-in on data preparation progress\
+2.  Discussion of data issues and analytical feasibility\
+3.  Alignment on presentation direction
+
+### Agenda Item 1: Check-in on data preparation progress
+
+Bao Sihan shared the initial results of reviewing and cleaning the dataset. The team discussed the structure of the variables and whether the data quality was sufficient to support the planned statistical analysis and visual exploration.
+
+Several inconsistencies and ambiguities in variable meaning were identified, which meant that assumptions needed to be made carefully before deeper analysis.
+
+### Agenda Item 2: Discussion of data issues and analytical feasibility
+
+The team discussed which analytical approaches were realistic given the time constraint and the quality of the data.
+
+There was concern that trying too many methods would create a fragmented project and weaken the final story. Another concern was that some visually interesting patterns might not be statistically strong enough to support firm conclusions.
+
+After discussion, the team agreed to prioritise methods that were interpretable, aligned with course content, and suitable for both the website and the Shiny App.
+
+### Agenda Item 3: Alignment on presentation direction
+
+The team discussed how the final project should not only present analysis results, but also tell a coherent story from data preparation to insight generation and strategic interpretation.
+
+Bai Haotian suggested that the Findings page should be built around a small number of strong insights rather than many minor observations. The team agreed that each major result should later be translated into reader-friendly language for both the Findings page and the app.
+
+### Action Items
+
+-   Bao Sihan to continue refining the cleaned dataset and begin preliminary analysis.
+-   Shuang Zixin to revise the app wireframe based on likely outputs.
+-   Bai Haotian to draft a narrative structure for the Findings page.
+-   The team to review the first round of analysis outputs in the next meeting.
+
+------------------------------------------------------------------------
+
+## Project Meeting 3
+
+**Date:** 22/03/2026\
+**Time:** 8:30 PM - 9:30 PM\
+**In Attendance:** Bai Haotian, Bao Sihan, Shuang Zixin
+
+### Agenda Items
+
+1.  Review of preliminary statistical analysis\
+2.  Discussion of visual exploration results\
+3.  Identification of key findings
+
+### Agenda Item 1: Review of preliminary statistical analysis
+
+Bao Sihan presented the first round of statistical analysis and highlighted which patterns seemed meaningful and which appeared weak or unstable.
+
+The team discussed whether all statistically noticeable results should be reported. It was agreed that statistical output alone was not enough; any result included in the final project also needed to be understandable and relevant to the overall project objective.
+
+### Agenda Item 2: Discussion of visual exploration results
+
+The team reviewed the initial visualisations and discussed which charts best communicated the patterns in the data.
+
+Some charts were informative but too technical for a general audience. There was a difference in opinion about whether more complex visualisations should be retained on the website. One view was that they demonstrated analytical depth, while another view was that they might overwhelm the reader.
+
+The team eventually agreed that the final set of visualisations should balance analytical rigour and readability.
+
+### Agenda Item 3: Identification of key findings
+
+Bai Haotian summarised the insights that appeared most promising for the Findings section.
+
+The team agreed that the Findings page should focus on a limited number of major insights, each supported by one or more visuals and a concise interpretation. It was also agreed that the wording of the findings should be interpretive rather than purely descriptive.
+
+### Action Items
+
+-   Bao Sihan to refine the analysis and visualisations.
+-   Bai Haotian to start drafting the written Findings.
+-   Shuang Zixin to begin building app components using the outputs most likely to remain in the final version.
+-   The team to continue narrowing the project story before final integration.
+
+------------------------------------------------------------------------
+
+## Project Meeting 4
+
+**Date:** 25/03/2026\
+**Time:** 9:15 PM - 10:00 PM\
+**In Attendance:** Bai Haotian, Bao Sihan, Shuang Zixin
+
+### Agenda Items
+
+1.  Integration of analysis, findings, and app design\
+2.  Discussion of project priorities\
+3.  Planning for website completion
+
+### Agenda Item 1: Integration of analysis, findings, and app design
+
+The team reviewed whether the current analytical outputs could be translated smoothly into both the Findings page and the Shiny App.
+
+Shuang Zixin raised the concern that some outputs were analytically useful but difficult to turn into intuitive app interactions. This led to a discussion on whether the project should prioritise analytical completeness or user experience.
+
+The team agreed that the final product should preserve the core analytical message while simplifying certain elements for interactive presentation.
+
+### Agenda Item 2: Discussion of project priorities
+
+The team reviewed the remaining tasks and assessed which parts were most urgent.
+
+It was agreed that the next priority was not to produce additional analysis, but to consolidate what had already been done into a polished and consistent final product. The group also noted that the website pages needed to read coherently even though they were written by different members.
+
+### Agenda Item 3: Planning for website completion
+
+Bai Haotian shared the draft structure for the Findings and Meeting Minutes sections.
+
+The team agreed that the Findings page should be concise, focused, and clearly linked back to the supporting evidence from the analysis. The group also agreed that the Meeting Minutes page should reflect the real progression of the project, including moments of uncertainty, prioritisation, and decision-making.
+
+### Action Items
+
+-   Bai Haotian to continue drafting the Findings and Meeting Minutes pages.
+-   Bao Sihan to finalise the analytical outputs for the website.
+-   Shuang Zixin to continue implementing the Shiny App and prepare notes for the User Guide.
+-   The team to meet again for final review and polishing.
+
+------------------------------------------------------------------------
+
+## Project Meeting 5
+
+**Date:** 28/03/2026\
+**Time:** 8:00 PM - 9:00 PM\
+**In Attendance:** Bai Haotian, Bao Sihan, Shuang Zixin
+
+### Agenda Items
+
+1.  Review of near-final project components\
+2.  Quality check for consistency across sections\
+3.  Final revision plan
+
+### Agenda Item 1: Review of near-final project components
+
+The team reviewed the near-final versions of the analytical content, written Findings, and Shiny App progress.
+
+Bao Sihan confirmed that the main results and supporting visualisations had been finalised. Shuang Zixin demonstrated the current app workflow and explained how users would move through the interface. Bai Haotian presented the draft Findings write-up and the Meeting Minutes narrative.
+
+### Agenda Item 2: Quality check for consistency across sections
+
+The team checked whether the wording, terminology, and interpretation were consistent across the website.
+
+It was found that some terms used in the analysis section were more technical than the phrasing used in the Findings section. The group agreed to revise the wording so that the site would read as one coherent piece rather than three separate parts.
+
+The team also checked whether the findings highlighted in the Findings page matched the visuals included elsewhere on the website and in the app.
+
+### Agenda Item 3: Final revision plan
+
+The team discussed whether the final stage should focus on adding more content or improving clarity and presentation.
+
+It was agreed that clarity, consistency, and completeness were more important than introducing new material at this point. The group also agreed to conduct one final review before submission.
+
+### Action Items
+
+-   Bai Haotian to finalise the wording of the Findings and Meeting Minutes pages.
+-   Bao Sihan to make final edits to analysis-related content and visuals.
+-   Shuang Zixin to finalise the Shiny App and complete the User Guide.
+-   The team to conduct a final project review on 30/03/2026.
+
+------------------------------------------------------------------------
+
+## Project Meeting 6
+
+**Date:** 30/03/2026\
+**Time:** 7:30 PM - 8:30 PM\
+**In Attendance:** Bai Haotian, Bao Sihan, Shuang Zixin
+
+### Agenda Items
+
+1.  Final review of all project deliverables\
+2.  Confirmation of completion and readiness for submission\
+3.  Reflection on team collaboration
+
+### Agenda Item 1: Final review of all project deliverables
+
+The team conducted a final walkthrough of the project website, analytical sections, Findings page, Meeting Minutes, Shiny App, and User Guide.
+
+The group checked for missing content, formatting inconsistencies, and any unclear explanations. Minor wording and layout adjustments were identified and corrected during the meeting.
+
+### Agenda Item 2: Confirmation of completion and readiness for submission
+
+The team confirmed that the proposal had been completed earlier on 15/03/2026 and that all remaining components had now been finalised.
+
+It was agreed that the project was complete and ready for submission. The group also confirmed that each member had completed their assigned responsibilities, while cross-section alignment had been maintained through regular discussion.
+
+### Agenda Item 3: Reflection on team collaboration
+
+The team reflected that the project progressed more smoothly after a clear division of labour had been established early on.
+
+At the same time, the group recognised that regular discussion remained necessary because the findings, analysis, and app design were closely connected. The team agreed that the main challenge was not only technical execution, but also integrating different components into one coherent story.
+
+Overall, the group felt that the project benefited from a balance of role specialisation and collaborative review.
+
+### Action Items
+
+-   Complete final proofreading and submission checks.
+-   Archive project materials and ensure the latest versions are saved.
+-   No further major action items. Project completed.

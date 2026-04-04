@@ -1,0 +1,95 @@
+---
+title: "Findings"
+format: html
+---
+
+
+## Overview
+
+Our completed platform integrates exploratory data analysis, confirmatory data analysis, latent class segmentation, decision tree modelling, and strategy translation into one coherent visual analytics workflow. The key project insight is not simply that the customer base is large, but that it is clearly heterogeneous. Customer value, engagement, churn risk, and behavioural intensity do not move in the same way for all users, which makes segmented interpretation and targeted strategy more appropriate than a one-size-fits-all approach.
+
+## 1 Customer Structure
+
+### 1.1 The customer base is geographically concentrated rather than evenly distributed.
+
+The exploratory analysis reveals a clear city hierarchy. Bogotá contributes by far the largest customer count, while Medellín and Cali form a second tier and the remaining cities make up a much smaller long tail. This suggests that the business does not operate in a spatially balanced way. A small number of cities account for a disproportionately large share of the customer base, which means performance changes in those markets are likely to have a much stronger effect on overall business outcomes.
+
+From a managerial perspective, this concentration implies that acquisition, service, and retention resources should not be allocated evenly across all locations. The top cities deserve closer monitoring because they likely carry the greatest share of both opportunity and risk.
+
+### 1.2 The customer profile is clustered into distinct age bands, which supports the need for segmentation.
+
+The age distribution is not smooth and continuous. Instead, it shows several visible peaks, especially around the late twenties, mid-forties, and around sixty. This suggests that the customer base is made up of a few dominant demographic groups rather than one homogeneous mass.
+
+This matters because a one-size-fits-all strategy is unlikely to perform well when the underlying customer base is already segmented in practice. Even before formal modelling, the exploratory analysis suggests that different groups may have different digital habits, value potential, and retention needs.
+
+## 2 Confirmatory Insights
+
+### 2.1 Stronger app engagement is associated with lower churn probability.
+
+The clearest behavioural relationship in the confirmatory analysis is the negative association between app login frequency and churn probability. The decile plot shows a downward pattern, and the saved statistical summary reports a Spearman correlation of -0.279 with a p-value of 0.
+
+This is not a minor visual fluctuation. The average churn probability falls from about 37.7% in the lowest login decile to about 31.5% in the highest login decile. In practical terms, customers who interact with the app more frequently are less likely to churn.
+
+This is one of the most actionable findings in the project because it suggests that improving meaningful digital engagement is not only a product issue, but also a retention lever. It provides evidence that behavioural signals captured in the platform can support practical decision-making.
+
+## 3 Segmentation Findings
+
+### 3.1 A three-class latent segmentation gives a better representation of the customer base than a two-class solution.
+
+The model selection results consistently favour three latent classes. Compared with the two-class model, the three-class solution has lower AIC and BIC values and higher entropy. Specifically, AIC decreases from about 2,003,397 to 1,970,941, BIC decreases from about 2,004,250 to 1,972,225, and entropy improves from about 0.886 to 0.955.
+
+Taken together, these metrics suggest that the three-class solution provides a better-fitting and more clearly separated segmentation structure. This is a major project result because it confirms that customer heterogeneity is strong enough to justify persona-led analysis rather than treating the entire population as a single undifferentiated group.
+
+### 3.2 The three clusters are interpretable and strategically meaningful.
+
+The retained classes are not only statistically distinct, but also commercially interpretable. Cluster 1 is dominated by occasional customers with Silver CLV status, Cluster 2 is dominated by regular customers with Platinum CLV status, and Cluster 3 is dominated by inactive customers with Bronze CLV status.
+
+The cluster sizes are also relatively balanced, with each cluster containing around sixteen thousand customers. This means the segmentation is not being driven by one small niche group. Instead, it reflects a meaningful customer structure that can be used for decision-making.
+
+In simple terms, the model separates the customer base into a stronger core group, a middle group with moderate engagement, and a lower-value inactive group that likely requires different intervention.
+
+## 4 Decision Tree Insights
+
+### 4.1 Transaction amount and transaction count are the clearest rule-based signals of customer value.
+
+The value-oriented decision tree shows that customer value tiers are separated primarily by average transaction amount and transaction count, while other variables contribute much less to the split structure.
+
+This suggests that customer value is explained more by transaction intensity than by profile variables alone. In other words, what customers do financially matters more than who they are demographically when the goal is to distinguish value tiers.
+
+This finding is important because it complements the segmentation results. While segmentation reveals broad customer personas, the value tree translates those differences into explicit and interpretable decision rules. This makes the analytical output easier to operationalise in practice.
+
+### 4.2 Age and app engagement are the clearest rule-based signals of churn risk.
+
+The churn-risk tree shows that customer risk is separated primarily by age and app login frequency, while transaction-value variables play a much smaller role.
+
+The first major split is driven by age, and app engagement becomes the key separator within younger customer groups. This means that customer risk is not only a function of transaction behaviour, but also a function of how actively customers engage with the platform.
+
+This strengthens one of the main project messages: app engagement is not just a descriptive usage metric. It is also a practical intervention point for retention. If engagement can be improved, churn risk may be reduced in a measurable and actionable way.
+
+### 4.3 The churn-risk tree works better as a screening tool than as a perfect classifier.
+
+The decision tree evaluation shows that the churn-risk tree achieves an accuracy of 66.4% and a macro F1 score of 65.7%.
+
+Its recall is stronger for the High Risk class than for the Low Risk class, which makes the model more useful for identifying potentially risky customers than for producing perfectly balanced classification across all groups.
+
+This means the model should be interpreted as an interpretable screening tool rather than a flawless prediction engine. Its practical value lies in highlighting customers who may need earlier attention, while still remaining easy to explain within the broader visual analytics workflow.
+
+## 5 Strategic Implications
+
+### 5.1 The final strategy should focus on retain, grow, and segment rather than applying one universal treatment.
+
+The cross-module strategy summary translates the analytical results into three business directions.
+
+First, **retain**: customers with lower app engagement and stronger risk signals should be prioritised for retention actions.
+
+Second, **grow**: customers with broader product ownership and stronger behavioural intensity appear more suitable for cross-sell and loyalty strategies.
+
+Third, **segment**: the latent class results suggest that persona-led strategy design is more appropriate than one-size-fits-all campaigns.
+
+What makes this recommendation convincing is that it is supported across modules. The exploratory analysis reveals uneven customer structure, the confirmatory analysis identifies engagement as a risk signal, the segmentation module shows that the customer population naturally separates into meaningful groups, and the decision tree module converts these patterns into interpretable rules for action.
+
+## Conclusion
+
+Overall, the project findings show that the customer base is large, behaviourally diverse, and strategically segmentable. The most actionable insight is that engagement is meaningfully linked to churn, while the segmentation and decision tree results indicate that retention and growth actions should be tailored to different personas and rule-based profiles rather than deployed uniformly.
+
+This gives the group project a coherent end-to-end story: explore the structure, validate a key behavioural relationship, identify latent personas, translate them into interpretable decision rules, and convert those outputs into practical strategic recommendations.

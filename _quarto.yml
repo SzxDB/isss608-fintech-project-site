@@ -1,0 +1,48 @@
+project:
+  type: website
+  output-dir: docs
+
+website:
+  title: "Colombian Fintech Customer Insights"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: proposal.qmd
+        text: Proposal
+      - text: Methodology
+        menu:
+          - href: methodology/data-preparation.qmd
+            text: Data Preparation
+          - href: methodology/exploratory-analysis.qmd
+            text: Exploratory Analysis
+          - href: methodology/confirmatory-analysis.qmd
+            text: Confirmatory Analysis
+          - href: methodology/segmentation.qmd
+            text: Segmentation
+          - href: methodology/decision-tree.qmd
+            text: Decision Tree
+      - href: findings.qmd
+        text: Findings
+      - href: poster.qmd
+        text: Poster
+      - href: meeting-minutes.qmd
+        text: Meeting Minutes
+      - href: team.qmd
+        text: The Team
+      - text: Shiny App
+        menu:
+          - href: shiny/user-guide.qmd
+            text: User Guide
+          - href: https://zixinshuang.shinyapps.io/project_shiny/
+            text: Launch App
+      - text: GitHub
+        menu:
+          - href: https://github.com/SzxDB/isss608-fintech-project-site
+            text: Project Site and Shiny Repo
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc: true
